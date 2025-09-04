@@ -1,0 +1,273 @@
+import java.util.*;
+
+// =============================
+// Base Class
+// =============================
+class Expense {
+    protected String description;
+    protected double amount;
+
+    public Expense(String description, double amount) {
+        this.description = description;
+        this.amount = amount;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+}
+
+// =============================
+// Derived Classes
+// =============================
+class FoodExpense extends Expense {
+    public FoodExpense(String description, double amount) {
+        super(description, amount);
+    }
+}
+
+class TravelExpense extends Expense {
+    public TravelExpense(String description, double amount) {
+        super(description, amount);
+    }
+}
+
+class ShoppingExpense extends Expense {
+    public ShoppingExpense(String description, double amount) {
+        super(description, amount);
+    }
+}
+
+// =============================
+// Interface
+// =============================
+interface Reportable {
+    void generateReport();
+    void generateFinalSummary();
+}
+
+// =============================
+// Manager Class
+// =============================
+class ExpenseManager implements Reportable {
+    private List<Expense> expenses = new ArrayList<>();
+
+    public void addExpense(Expense expense) {
+        expenses.add(expense);
+    }
+
+    private String getEmoji(Expense e) {
+        if (e instanceof FoodExpense) return "🍔";
+        if (e instanceof TravelExpense) return "✈️";
+        if (e instanceof ShoppingExpense) return "🛍️";
+        return "💸";
+    }
+
+    @Override
+    public void generateReport() {
+        System.out.print("Generating report");
+        for (int i = 0; i < 3; i++) {
+            try { Thread.sleep(500); } catch (InterruptedException ex) {}
+            System.out.print(".");
+        }
+        System.out.println("\n\n===== Expense Report =====");
+        double total = 0;
+        for (Expense e : expenses) {
+            System.out.println(getEmoji(e) + " " + e.getDescription() + " : $" + e.getAmount());
+            total += e.getAmount();
+        }
+        System.out.println("--------------------------");
+        System.out.println("Total Expenses: $" + total);
+    }
+
+    @Override
+    public void generateFinalSummary() {
+        double foodTotal = 0, travelTotal = 0, shoppingTotal = 0;
+
+        for (Expense e : expenses) {
+            if (e instanceof FoodExpense) foodTotal += e.getAmount();
+            else if (e instanceof TravelExpense) travelTotal += e.getAmount();
+            else if (e instanceof ShoppingExpense) shoppingTotal += e.getAmount();
+        }
+
+        System.out.println("\n🎉 Final Summary 🎉");
+        System.out.println("🍔 Food: $" + foodTotal);
+        System.out.println("✈️ Travel: $" + travelTotal);
+        System.out.println("🛍️ Shopping: $" + shoppingTotal);
+        System.out.println("--------------------------");
+        System.out.println("💸 Total: $" + (foodTotal + travelTotal + shoppingTotal));
+        System.out.println("🤖 Thank you for using HARI PRASATH Expense Tracker!");
+    }
+}
+
+// =============================
+// Login System
+// =============================
+class LoginSystem {
+    private static final String USERNAME = "admin";
+    private static final String PASSWORD = "1234";
+
+    public static boolean authenticate(String username, String password) {
+        return USERNAME.equals(username) && PASSWORD.equals(password);
+    }
+
+    public static void forgotPassword() {
+        System.out.println("🔐 Password hint: It's a 4-digit number.");
+    }
+}
+
+// =============================
+// Main Application
+// =============================
+public class ExpenseTrackerApp {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // === Login Page ===
+        System.out.println("=== Welcome to HARI PRASATH Expense Tracker ===");
+        System.out.print("Enter Username: ");
+        String username = sc.nextLine();
+        System.out.print("Enter Password (or type 'forgot'): ");
+        String password = sc.nextLine();
+
+        if (password.equalsIgnoreCase("forgot")) {
+            LoginSystem.forgotPassword();
+            System.out.print("Try again. Enter Password: ");
+            password = sc.nextLine();
+        }
+
+        if (!LoginSystem.authenticate(username, password)) {
+            System.out.println("❌ Login failed! Invalid credentials.");
+            return;
+        }
+
+        System.out.println("🤖 Beep boop! Login successful! Welcome, " + username + ".");
+
+        // === Expense Manager ===
+        ExpenseManager manager = new ExpenseManager();
+        boolean running = true;
+
+        while (running) {
+            System.out.println("\n1. Add Food Expense 🍔");
+            System.out.println("2. Add Travel Expense ✈️");
+            System.out.println("3. Add Shopping Expense 🛍️");
+            System.out.println("4. Generate Report 📊");
+            System.out.println("5. Exit 🚪");
+            System.out.print("Enter your choice: ");
+
+            int choice;
+            try {
+                choice = Integer.parseInt(sc.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("⚠️ Invalid input. Please enter a number.");
+                continue;
+            }
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter description: ");
+                    String fdesc = sc.nextLine();
+                    System.out.print("Enter amount: ");
+                    double famt = getValidAmount(sc);
+                    manager.addExpense(new FoodExpense(fdesc, famt));
+                    break;
+
+                case 2:
+                    System.out.print("Enter description: ");
+                    String tdesc = sc.nextLine();
+                    System.out.print("Enter amount: ");
+                    double tamt = getValidAmount(sc);
+                    manager.addExpense(new TravelExpense(tdesc, tamt));
+                    break;
+
+                case 3:
+                    System.out.print("Enter description: ");
+                    String sdesc = sc.nextLine();
+                    System.out.print("Enter amount: ");
+                    double samt = getValidAmount(sc);
+                    manager.addExpense(new ShoppingExpense(sdesc, samt));
+                    break;
+
+                case 4:
+                    manager.generateReport();
+                    break;
+
+                case 5:
+                    manager.generateFinalSummary();
+                    running = false;
+                    break;
+
+                default:
+                    System.out.println("⚠️ Invalid choice, try again!");
+            }
+        }
+
+        sc.close();
+    }
+
+    private static double getValidAmount(Scanner sc) {
+        while (true) {
+            try {
+                return Double.parseDouble(sc.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.print("⚠️ Invalid amount. Please enter a number: ");
+            }
+        }
+    }
+}
+OUTPUT:
+=== Welcome to HARI PRASATH Expense Tracker ===
+Enter Username: admin
+Enter Password (or type 'forgot'): 1234
+🤖 Beep boop! Login successful! Welcome, admin.
+
+1. Add Food Expense 🍔
+2. Add Travel Expense ✈️
+3. Add Shopping Expense 🛍️
+4. Generate Report 📊
+5. Exit 🚪
+Enter your choice: 1
+Enter description: nyc
+Enter amount: 2000
+
+1. Add Food Expense 🍔
+2. Add Travel Expense ✈️
+3. Add Shopping Expense 🛍️
+4. Generate Report 📊
+5. Exit 🚪
+Enter your choice: 3
+Enter description: i love shopping
+Enter amount: 10000
+
+1. Add Food Expense 🍔
+2. Add Travel Expense ✈️
+3. Add Shopping Expense 🛍️
+4. Generate Report 📊
+5. Exit 🚪
+Enter your choice: 4
+Generating report...
+
+===== Expense Report =====
+🍔 nyc : $2000.0
+🛍️ i love shopping : $10000.0
+--------------------------
+Total Expenses: $12000.0
+
+1. Add Food Expense 🍔
+2. Add Travel Expense ✈️
+3. Add Shopping Expense 🛍️
+4. Generate Report 📊
+5. Exit 🚪
+Enter your choice: 5
+
+🎉 Final Summary 🎉
+🍔 Food: $2000.0
+✈️ Travel: $0.0
+🛍️ Shopping: $10000.0
+--------------------------
+💸 Total: $12000.0
+🤖 Thank you for using HARI PRASATH Expense Tracker!
